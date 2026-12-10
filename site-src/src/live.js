@@ -738,7 +738,7 @@ function renderFed(){
    yearly low); the realized price comes from levels.json, refreshed by the GitHub job. Nothing comes from the morning report. ---------- */
 const LV_NAMES = {realized: "Реализованная цена"};
 let lvFeed = null, lvLow = null, lvWma = null;
-function realizedPick(){   // the job's value lags about a week; the history file may hold a fresher one for a while
+function realizedPick(){   // the job's value is a day old (a week when only the spare source answers); the history file may hold a fresher one
   const old = isoOf(Date.now() - 14 * 864e5);
   const a = lvFeed ? lvFeed.levels.find((l) => l.key === "realized") : null, b = S.seedRealized || null;
   return [a, b].filter((x) => x && x.asOf >= old).sort((x, y) => x.asOf < y.asOf ? 1 : -1)[0] || null;

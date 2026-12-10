@@ -7,8 +7,9 @@
 - `src/insight.js`: цикл и оценка, шансы касания уровней, настроение и ликвидность, токены;
 - `src/nav.js`: закреплённое меню, ссылки на разделы, сворачивание;
 - `src/extra.css`: стили всего, что добавлено поверх основы;
+- `src/cycle.html`, `src/cycle.css`, `src/cycle.js`: отдельная страница `cycle.html` (чек-лист дна, циклы от пика, биткойн и Nasdaq-100); данные для неё собирает `tools/cycle.py` в корне репозитория;
 - `build.js`: вставляет новые разделы в основу и склеивает всё в один файл;
 - `tools/seed.py`: собирает `history.json` из дневного ряда, скачанного с графика реализованной цены Bitbo.
 
 Сборщик ждёт рядом папки `web/` (результат), `webdata/data.json` и копии `watchlist.json`, `fed.json`,
-`fed-calendar.json`, `levels.json`, `history.json` в `src/`: это файлы из корня репозитория.
+`fed-calendar.json`, `levels.json`, `history.json`, `cycle.json` в `src/`: это файлы из корня репозитория.

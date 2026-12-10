@@ -9,9 +9,10 @@ fed.json: the Fed's current target range and market odds for each coming meeting
   - current target range: FRED series DFEDTARL / DFEDTARU (the Fed's own numbers)
   - meeting calendar: fed-calendar.json in this repository
 levels.json: bitcoin's realized price
-  - BGeometrics' free API (bitcoin-data.com); the free tier serves a value about a week old, and its date is kept
-  - every new daily value is also appended to "hist", which continues the site's chart after history.json ends
-  Bitbo and Woocharts publish fresher numbers but refuse scripts (HTTP 428 and 429), so they are not used.
+  - Coin Metrics' community API: yesterday's close divided by MVRV (market value to realized value), no key needed
+  - BGeometrics' free API (bitcoin-data.com) as a spare; its free tier serves a value about a week old, and its date is kept
+  - every daily value is also kept in "hist", which continues the site's chart after history.json ends
+  Bitbo and Woocharts refuse scripts (HTTP 428 and 429), so they are not used.
   Levels that can be computed from exchange candles (the yearly low, the 200-week average) are computed by the page itself.
 liq.json: the total of dollar stablecoins, daily, for the last 400 days (DefiLlama; the full answer is over a megabyte,
   too heavy for a page to load on every visit)
@@ -49,6 +50,8 @@ CN_M2 = "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECO
 BOJ_M2 = "https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=MD02&code=MAM1NAM2M2MO&startDate=201201"
 GRID0 = dt.date(2013, 1, 2)                       # a Wednesday: the Fed dates its balance sheet by Wednesdays
 BG_REALIZED = "https://bitcoin-data.com/v1/realized-price/last"
+CM_REALIZED = ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
+               "&frequency=1d&page_size=100&start_time=%s")
 STABLES = "https://stablecoins.llama.fi/stablecoincharts/all"
 LLAMA_FEES = "https://api.llama.fi/summary/fees/%s?dataType=%s"
 GECKO = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=%s"
@@ -207,15 +210,33 @@ def levels(now, sample=None):
     if age < 5 * 3600 and not sample and not FORCE:
         print("levels.json is fresh")
         return
-    try:
-        j = json.load(open(sample, encoding="utf-8")) if sample else json.loads(get(BG_REALIZED))
-        v, day = num(j.get("realizedPrice")), str(j.get("d") or "")
-        dt.date.fromisoformat(day)
-        if v is None or not 1000 < v < 10_000_000:
-            raise ValueError("odd value %r" % (j.get("realizedPrice"),))
-    except Exception as e:
-        print("BGeometrics realized price unavailable:", repr(e))
-        return
+    got, src, url = [], "", ""
+    if not sample:
+        try:                                        # the close over MVRV for each of the last days, the newest one is yesterday's
+            for r in json.loads(get(CM_REALIZED % (now.date() - dt.timedelta(days=16)).isoformat())).get("data") or []:
+                p, m, d = num(r.get("PriceUSD")), num(r.get("CapMVRVCur")), str(r.get("time") or "")[:10]
+                if p and m and p > 0 and m > 0 and 1000 < p / m < 10_000_000:
+                    dt.date.fromisoformat(d)
+                    got.append((d, p / m))
+            got.sort()
+            if not got or (now.date() - dt.date.fromisoformat(got[-1][0])).days > 4:
+                raise ValueError("no fresh days: %r" % (got[-1:],))
+            src, url = "Coin Metrics", "https://coinmetrics.io/"
+        except Exception as e:
+            print("Coin Metrics realized price unavailable:", repr(e))
+            got = []
+    if not got:
+        try:
+            j = json.load(open(sample, encoding="utf-8")) if sample else json.loads(get(BG_REALIZED))
+            v, day = num(j.get("realizedPrice")), str(j.get("d") or "")
+            dt.date.fromisoformat(day)
+            if v is None or not 1000 < v < 10_000_000:
+                raise ValueError("odd value %r" % (j.get("realizedPrice"),))
+            got, src, url = [(day, v)], "BGeometrics", "https://bitcoin-data.com/"
+        except Exception as e:
+            print("BGeometrics realized price unavailable:", repr(e))
+            return
+    v, day = got[-1][1], got[-1][0]
     hist = {}
     for h in old.get("hist") or []:                 # one value per day, as far back as this job has been running
         if isinstance(h, list) and len(h) == 2 and isinstance(h[0], str) and num(h[1]):
@@ -223,12 +244,19 @@ def levels(now, sample=None):
     for lv in old.get("levels") or []:              # the value published before this history existed
         if isinstance(lv, dict) and lv.get("key") == "realized" and lv.get("asOf") and num(lv.get("value")):
             hist.setdefault(str(lv["asOf"]), lv["value"])
-    hist[day] = round(v, 2)
+    newest = max(hist) if hist else ""
+    if src == "BGeometrics" and day < newest:      # the spare answers with an older day than the one already published
+        print("levels.json: kept %s, BGeometrics has only %s" % (newest, day))
+        old["updated"] = stamp(now)                 # asked and answered: the next try is in five hours, not on every run
+        write(LEVELS, json.dumps(old, ensure_ascii=False, separators=(",", ":")) + "\n")
+        return
+    for d, x in got:
+        hist[d] = round(x, 2)
     rows = sorted(hist.items())[-4000:]
     one = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    head = {"updated": stamp(now), "levels": [{"key": "realized", "value": round(v, 2), "asOf": day, "src": "BGeometrics", "url": "https://bitcoin-data.com/"}]}
+    head = {"updated": stamp(now), "levels": [{"key": "realized", "value": round(v, 2), "asOf": day, "src": src, "url": url}]}
     write(LEVELS, one(head)[:-1] + ',\n"hist":[' + ",".join(one(list(r)) for r in rows) + "]}\n")
-    print("levels.json: realized %s (%s), %d days of history" % (round(v, 2), day, len(rows)))
+    print("levels.json: realized %s (%s, %s), %d days of history" % (round(v, 2), day, src, len(rows)))
 
 
 _stable = []

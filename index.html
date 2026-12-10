@@ -459,6 +459,7 @@ body.noscroll .bar{visibility:hidden}
 .cy-chart{height:340px;min-width:0}
 .cy-band{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;background:rgba(208,59,59,.4);vertical-align:-1px}
 .cy-tbl tr.cy-now td{background:var(--accent-wash)}
+.cy-more{align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none;color:var(--accent-strong)}
 .cy-tbl tr.cy-now td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .tbl td.r .sub{max-width:none}
 .tbl.cy-tbl thead th{white-space:normal;vertical-align:bottom}
@@ -822,6 +823,7 @@ a.tm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <a href="#fed" data-go="fed">ФРС</a>
       <a href="#mood" data-go="mood">Настроение</a>
       <a href="#cycle" data-go="cycle">Цикл</a>
+      <a href="cycle.html">Чек-лист дна</a>
       <a href="#vault" data-go="vault">Вольт</a>
     </nav>
     <a class="bar-px" id="barPx" href="#top" data-go="top" tabindex="-1" aria-hidden="true"><span class="live-dot off" id="bDot"></span><b id="bPrice">—</b><span class="chg" id="bChg"></span></a>
@@ -1129,6 +1131,7 @@ a.tm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <h2>Где мы в цикле</h2>
       <p class="sec-note" id="cyStamp"></p>
     </div>
+    <a class="btn cy-more" href="cycle.html">Чек-лист дна и сравнение с прошлыми циклами</a>
     <div class="cy-grid">
       <div class="panel stack" id="cyStats">
         <div class="tiles">
@@ -1322,7 +1325,7 @@ a.tm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </section>
 
   <footer>
-Цена, график, фандинг и все цифры вольта приходят с Hyperliquid в реальном времени, 200-недельная средняя и минимум за год считаются по свечам Hyperliquid, реализованная цена приходит от BGeometrics с задержкой около недели, графики рынков и календарь показывает TradingView, потоки ETF приходят с SoSoValue и The Block, вероятности по заседаниям ФРС раз в час обновляются с биржи прогнозов Kalshi, текущая ставка берётся из данных ФРС (FRED), ставки на ближайшее решение идут с рынка исходов Hyperliquid. История цены и реализованной цены с 2011 года взята у Bitbo, шансы касания уровней считаются по индексу волатильности Deribit, индекс страха и жадности отдаёт alternative.me, стейблкоины и выручку протоколов считает DefiLlama, капитализацию токенов даёт CoinGecko. Утренний отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора. Калькулятор вольта считает условный пример. Это не инвестиционная рекомендация.
+Цена, график, фандинг и все цифры вольта приходят с Hyperliquid в реальном времени, 200-недельная средняя и минимум за год считаются по свечам Hyperliquid, реализованная цена считается по данным Coin Metrics за вчерашний день, графики рынков и календарь показывает TradingView, потоки ETF приходят с SoSoValue и The Block, вероятности по заседаниям ФРС раз в час обновляются с биржи прогнозов Kalshi, текущая ставка берётся из данных ФРС (FRED), ставки на ближайшее решение идут с рынка исходов Hyperliquid. История цены и реализованной цены с 2011 года взята у Bitbo, шансы касания уровней считаются по индексу волатильности Deribit, индекс страха и жадности отдаёт alternative.me, стейблкоины и выручку протоколов считает DefiLlama, капитализацию токенов даёт CoinGecko. Утренний отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора. Калькулятор вольта считает условный пример. Это не инвестиционная рекомендация.
   </footer>
 </div>
 
@@ -2747,7 +2750,7 @@ function renderFed(){
    yearly low); the realized price comes from levels.json, refreshed by the GitHub job. Nothing comes from the morning report. ---------- */
 const LV_NAMES = {realized: "Реализованная цена"};
 let lvFeed = null, lvLow = null, lvWma = null;
-function realizedPick(){   // the job's value lags about a week; the history file may hold a fresher one for a while
+function realizedPick(){   // the job's value is a day old (a week when only the spare source answers); the history file may hold a fresher one
   const old = isoOf(Date.now() - 14 * 864e5);
   const a = lvFeed ? lvFeed.levels.find((l) => l.key === "realized") : null, b = S.seedRealized || null;
   return [a, b].filter((x) => x && x.asOf >= old).sort((x, y) => x.asOf < y.asOf ? 1 : -1)[0] || null;
@@ -3245,7 +3248,7 @@ function renderCycle(){
     + " В таблице для прошлых циклов стоит день дна, для этого: минимум на сегодня и текущий момент."
     + " Пик и минимум каждого цикла взяты по самой высокой и самой низкой цене сделок, а не по закрытию дня: прошлые циклы по бирже Bitstamp, этот по свечам Hyperliquid, на других биржах цифры отличаются на десятые доли процента."
     + " История реализованной цены по " + fullDate(H.end) + ": ", src,
-    ", по дневным значениям; дальше она приходит от BGeometrics с задержкой около недели.");
+    ", по дневным значениям; дальше она считается по данным Coin Metrics за вчерашний день. Запасной источник, BGeometrics, отстаёт примерно на неделю.");
   set("cyChartNote", "Шкала логарифмическая: равное расстояние означает равное изменение в процентах. Красные полосы: недели, когда цена была ниже реализованной. По точке на неделю, последняя точка следует за живой ценой.");
 }
 for (const b of document.querySelectorAll("#cyRange button")) b.addEventListener("click", () => { cyRange = b.dataset.r; lsSet("desk.cy", cyRange); setCyRange(); });
