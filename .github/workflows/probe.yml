@@ -1,0 +1,13 @@
+name: Проба источников
+on:
+  push:
+    branches: [cycle-dev]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/probe.py
