@@ -1,0 +1,132 @@
+<div class="bar" id="bar">
+  <div class="bar-in" id="barIn">
+    <a class="bar-brand" href="./" title="На главную страницу"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#f26a1b"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#mk1)"/><path d="M6.5 21.5l6-6.5 4.5 3.5 7.5-8.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="10" r="2.7" fill="#fff"/></svg><span>Market Desk</span></a>
+    <nav class="bar-nav" id="nav" aria-label="Разделы">
+      <a href="./">Главная</a>
+      <a href="#score" data-go="score">Сводка</a>
+      <a href="#list" data-go="list">Чек-лист</a>
+      <a href="#cycles" data-go="cycles">Циклы</a>
+      <a href="#ndx" data-go="ndx">Nasdaq-100</a>
+    </nav>
+    <a class="bar-px" id="barPx" href="#top" tabindex="-1" aria-hidden="true"><span class="live-dot off" id="bDot"></span><b id="bPrice">—</b></a>
+  </div>
+</div>
+<div class="page cx-page">
+  <header class="top" id="top">
+    <div class="cx-head">
+      <h1>Где биткойн в цикле</h1>
+      <p class="cx-lead">Текущий цикл рядом с тремя прошлыми: сколько прошло времени, насколько глубоко упала цена, была ли капитуляция и подтверждён ли разворот.</p>
+    </div>
+    <div class="top-line">
+      <p class="stamp live-line"><span class="live-dot off" id="liveDot"></span><span id="liveText">Подключаюсь к Hyperliquid…</span></p>
+      <p class="stamp" id="stamp">Загружаю данные…</p>
+    </div>
+    <div class="banner" id="warn" hidden></div>
+    <div class="hero" id="hero">
+      <div class="hero-main">
+        <div class="lab">Биткойн</div>
+        <div class="hero-fig" id="hPrice">—</div>
+        <div class="hero-sub" id="hPriceS"></div>
+      </div>
+      <div class="stat">
+        <div class="lab">От пика цикла</div>
+        <div class="stat-v" id="hDd">—</div>
+        <div class="stat-s" id="hDdS"></div>
+      </div>
+      <div class="stat">
+        <div class="lab">Дней от пика</div>
+        <div class="stat-v" id="hDays">—</div>
+        <div class="stat-s" id="hDaysS"></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec" id="score">
+    <div class="sec-head">
+      <h2>Сводка</h2>
+      <p class="sec-note">Сколько условий прошлых доньев выполнено сейчас</p>
+    </div>
+    <div class="panel stack">
+      <p class="cx-verdict" id="verdict" aria-live="polite"></p>
+      <div class="tiles q" id="scoreTiles"></div>
+      <p class="hint">Сводка описывает, насколько этот цикл похож на три прошлых, и не подсказывает сделку. Прошлых случаев всего три, поэтому совпадение с ними ничего не гарантирует.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="list">
+    <div class="sec-head">
+      <h2>Чек-лист дна</h2>
+      <p class="sec-note" id="listNote">Донья 2015, 2018 и 2022 годов</p>
+    </div>
+    <div class="panel stack" id="listBox">
+      <p class="empty" id="listEmpty">Данные для чек-листа загружаются.</p>
+    </div>
+    <details class="panel cx-how">
+      <summary>Как это считается</summary>
+      <ul class="bul" id="how"></ul>
+    </details>
+  </section>
+
+  <section class="sec" id="cycles">
+    <div class="sec-head">
+      <h2>Четыре цикла от пика</h2>
+      <p class="sec-note">Каждая линия начинается в день пика своего цикла</p>
+    </div>
+    <div class="panel stack">
+      <div class="chart-bar">
+        <div class="seg" id="ovMode" role="group" aria-label="Что показывает график">
+          <button type="button" data-m="dd" aria-pressed="true">Просадка от пика</button>
+          <button type="button" data-m="mv" aria-pressed="false">Цена к реализованной</button>
+        </div>
+        <p class="sec-note fd-legend" id="ovLegend"></p>
+      </div>
+      <p class="fo-read" id="ovRead" aria-live="polite"></p>
+      <div class="cx-chart" id="ovChart"></div>
+      <p class="hint" id="ovNote"></p>
+      <details class="tv">
+        <summary>Таблица значений</summary>
+        <div class="scroll">
+          <table class="tbl" id="ovTable">
+            <thead><tr><th>Цикл</th><th class="r">Пик</th><th class="r">Дно</th><th class="r">Дней от пика</th><th class="r">Просадка</th><th class="r">Цена к реализованной</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="ndx">
+    <div class="sec-head">
+      <h2>Биткойн и Nasdaq-100</h2>
+      <p class="sec-note" id="ndxStamp"></p>
+    </div>
+    <div class="panel stack" id="ndxBox">
+      <div class="sec-head"><h3>Цена биткойна, делённая на индекс</h3>
+        <p class="sec-note fd-legend"><span><i class="fo-dot" style="background:var(--s1)"></i>отношение</span><span><i class="cy-band"></i>биткойн слабее индекса: от максимума отношения до его минимума</span></p></div>
+      <p class="fo-read" id="rtRead" aria-live="polite"></p>
+      <div class="cx-chart" id="rtChart"></div>
+      <p class="cx-verdict small" id="rtVerdict"></p>
+      <div class="scroll">
+        <table class="tbl" id="znTable">
+          <thead><tr><th>Период слабости</th><th class="r">Длился</th><th class="r">Биткойн</th><th class="r">Nasdaq-100</th><th class="r">Минимум отношения после дна цены</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel stack" id="epBox">
+      <div class="sec-head"><h3>Кто раньше ставил дно</h3><p class="sec-note">Падения Nasdaq-100 на 15% и глубже с 2015 года</p></div>
+      <p class="cx-verdict small" id="epVerdict"></p>
+      <div class="scroll">
+        <table class="tbl" id="epTable">
+          <thead><tr><th>Дно Nasdaq-100</th><th class="r">Глубина</th><th>Минимум биткойна</th><th class="r">Биткойн за время падения индекса</th><th class="r">Биткойн за 180 дней после дна индекса</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">Минимум биткойна ищется от пика индекса до 90 дней после его дна, по самой низкой цене на Bitstamp. Дно индекса считается дном, пока индекс не обновил его; последняя строка может измениться.</p>
+    </div>
+  </section>
+
+  <footer id="foot">
+Цена приходит с Hyperliquid в реальном времени. Дневные закрытия, отношение цены к реализованной (MVRV) и доход майнеров даёт Coin Metrics (открытые данные, обновляются раз в сутки после полуночи по UTC). Пики и минимумы прошлых циклов и дневной объём взяты у Bitstamp, пик и минимум текущего цикла считаются по свечам Hyperliquid, как на главной странице. Nasdaq-100 приходит из базы FRED, индекс страха и жадности отдаёт alternative.me, высоту блока для даты халвинга даёт mempool.space. Все расчёты страница и задача обновления данных делают сами, вручную ничего не вносится. Это не инвестиционная рекомендация.
+  </footer>
+</div>

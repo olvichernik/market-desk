@@ -58,6 +58,7 @@ const BAR = `<div class="bar" id="bar">
       <a href="#fed" data-go="fed">ФРС</a>
       <a href="#mood" data-go="mood">Настроение</a>
       <a href="#cycle" data-go="cycle">Цикл</a>
+      <a href="cycle.html">Чек-лист дна</a>
       <a href="#vault" data-go="vault">Вольт</a>
     </nav>
     <a class="bar-px" id="barPx" href="#top" data-go="top" tabindex="-1" aria-hidden="true"><span class="live-dot off" id="bDot"></span><b id="bPrice">—</b><span class="chg" id="bChg"></span></a>
@@ -284,6 +285,7 @@ rep(`  <section class="sec" id="ladder" hidden>`, `  <section class="sec" id="ma
       <h2>Где мы в цикле</h2>
       <p class="sec-note" id="cyStamp"></p>
     </div>
+    <a class="btn cy-more" href="cycle.html">Чек-лист дна и сравнение с прошлыми циклами</a>
     <div class="cy-grid">
       <div class="panel stack" id="cyStats">
         <div class="tiles">
@@ -395,7 +397,7 @@ load();
 renderAll();
 load();
 })();`);
-rep(`Отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора.`, `Цена, график, фандинг и все цифры вольта приходят с Hyperliquid в реальном времени, 200-недельная средняя и минимум за год считаются по свечам Hyperliquid, реализованная цена приходит от BGeometrics с задержкой около недели, графики рынков и календарь показывает TradingView, потоки ETF приходят с SoSoValue и The Block, вероятности по заседаниям ФРС раз в час обновляются с биржи прогнозов Kalshi, текущая ставка берётся из данных ФРС (FRED), ставки на ближайшее решение идут с рынка исходов Hyperliquid. История цены и реализованной цены с 2011 года взята у Bitbo, шансы касания уровней считаются по индексу волатильности Deribit, индекс страха и жадности отдаёт alternative.me, стейблкоины и выручку протоколов считает DefiLlama, капитализацию токенов даёт CoinGecko. Утренний отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора.`);
+rep(`Отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора.`, `Цена, график, фандинг и все цифры вольта приходят с Hyperliquid в реальном времени, 200-недельная средняя и минимум за год считаются по свечам Hyperliquid, реализованная цена считается по данным Coin Metrics за вчерашний день, графики рынков и календарь показывает TradingView, потоки ETF приходят с SoSoValue и The Block, вероятности по заседаниям ФРС раз в час обновляются с биржи прогнозов Kalshi, текущая ставка берётся из данных ФРС (FRED), ставки на ближайшее решение идут с рынка исходов Hyperliquid. История цены и реализованной цены с 2011 года взята у Bitbo, шансы касания уровней считаются по индексу волатильности Deribit, индекс страха и жадности отдаёт alternative.me, стейблкоины и выручку протоколов считает DefiLlama, капитализацию токенов даёт CoinGecko. Утренний отчёт обновляется по будням около 08:00 по Варшаве, у каждой цифры подписано время сбора.`);
 
 const body = src.slice(src.indexOf('<div class="page">'));
 const scriptAt = body.indexOf('<script>');
@@ -427,6 +429,27 @@ ${fs.readFileSync(dir + '/src/nav.js', 'utf8')}</script>
 </html>
 `;
 fs.writeFileSync(dir + '/web/index.html', html);
+
+// the cycle page: the same styles and plates, its own markup and script
+const cycle = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цикл биткойна — Market Desk</title>
+<meta name="description" content="Где биткойн в цикле: чек-лист прошлых доньев, четыре цикла от пика, биткойн против Nasdaq-100. Обновляется автоматически.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d131d" media="(prefers-color-scheme: dark)">
+${html.slice(html.indexOf('<link rel="icon"'), html.indexOf('<style>'))}<style>${css}${fs.readFileSync(dir + '/src/cycle.css', 'utf8')}</style>
+</head>
+<body>
+${fs.readFileSync(dir + '/src/cycle.html', 'utf8')}<script>
+${fs.readFileSync(dir + '/src/cycle.js', 'utf8')}</script>
+</body>
+</html>
+`;
+fs.writeFileSync(dir + '/web/cycle.html', cycle);
 fs.copyFileSync(dir + '/webdata/data.json', dir + '/web/data.json');
 fs.writeFileSync(dir + '/web/.nojekyll', '');
 fs.copyFileSync(dir + '/src/watchlist.json', dir + '/web/watchlist.json');
@@ -434,4 +457,5 @@ fs.copyFileSync(dir + '/src/fed.json', dir + '/web/fed.json');
 fs.copyFileSync(dir + '/src/fed-calendar.json', dir + '/web/fed-calendar.json');
 fs.copyFileSync(dir + '/src/levels.json', dir + '/web/levels.json');
 fs.copyFileSync(dir + '/src/history.json', dir + '/web/history.json');
-console.log('built', html.length, 'bytes');
+fs.copyFileSync(dir + '/src/cycle.json', dir + '/web/cycle.json');
+console.log('built', html.length, 'and', cycle.length, 'bytes');

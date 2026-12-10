@@ -249,6 +249,7 @@ body.noscroll .bar{visibility:hidden}
 .cy-chart{height:340px;min-width:0}
 .cy-band{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;background:rgba(208,59,59,.4);vertical-align:-1px}
 .cy-tbl tr.cy-now td{background:var(--accent-wash)}
+.cy-more{align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none;color:var(--accent-strong)}
 .cy-tbl tr.cy-now td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .tbl td.r .sub{max-width:none}
 .tbl.cy-tbl thead th{white-space:normal;vertical-align:bottom}

@@ -7,15 +7,25 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/probe.py
+      - name: Реальный прогон новых частей
+        run: |
+          python3 -c "
+          import sys, datetime as dt
+          sys.path.insert(0, 'tools')
+          import feeds
+          feeds.levels(dt.datetime.now(dt.timezone.utc))"
+          python3 tools/cycle.py
+          echo "--- второй запуск: файл свежий"
+          python3 tools/cycle.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out && cp cycle.json levels.json out/
           git checkout -q --orphan cycle-dev-data
           git rm -rq --cached . >/dev/null
-          git add -f raw
-          git commit -q -m "Сырые ответы источников (временно)"
+          git add -f out
+          git commit -q -m "Результат реального прогона (временно)"
           git push -q --force origin cycle-dev-data

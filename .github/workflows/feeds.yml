@@ -2,7 +2,8 @@ name: Обновление данных
 
 # Keeps the data the site cannot fetch from a browser fresh, without anyone's computer:
 # fed.json (odds for each Fed meeting from Kalshi, the target range from FRED),
-# levels.json (bitcoin's realized price from BGeometrics), liq.json (stablecoin supply from DefiLlama),
+# levels.json (bitcoin's realized price from Coin Metrics, BGeometrics as a spare), liq.json (stablecoin supply from DefiLlama),
+# cycle.json (the cycle page: bitcoin's history from Coin Metrics and Bitstamp, the Nasdaq-100 from FRED, see tools/cycle.py),
 # tokens.json (protocol revenue from DefiLlama, supply and market value from CoinGecko) and
 # macro.json (M2 of the largest economies, central bank balance sheets, the Fed's net liquidity: FRED, the ECB,
 # the Bank of Japan, Eastmoney for China).
@@ -24,6 +25,7 @@ on:
     paths:
       - ".github/workflows/feeds.yml"
       - "tools/feeds.py"
+      - "tools/cycle.py"
       - "fed-calendar.json"
       - "data.json"          # the morning report's push also refreshes the feeds: a backstop for a skipped schedule
 
@@ -44,23 +46,25 @@ jobs:
           echo "MAIN_STAMP=$(python3 -c "import json; print(json.load(open('fed.json')).get('updated') or '')" 2>/dev/null || true)" >> "$GITHUB_ENV"
           if git fetch --quiet --depth=1 origin data 2>/dev/null; then
             echo "DATA_TREE=$(git rev-parse 'FETCH_HEAD^{tree}')" >> "$GITHUB_ENV"
-            for f in fed.json levels.json liq.json tokens.json macro.json; do
+            for f in fed.json levels.json liq.json tokens.json macro.json cycle.json; do
               git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/$f" 2>/dev/null && cp "$RUNNER_TEMP/$f" "$f" || true
             done
           fi
       - name: Обновить данные
         env:
           FORCE_LEVELS: ${{ inputs.force }}
-        run: python3 tools/feeds.py
+        run: |
+          python3 tools/feeds.py
+          python3 tools/cycle.py
       - name: Опубликовать в ветке data
         run: |
           python3 -c "import json; json.load(open('fed.json'))"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in levels.json liq.json tokens.json macro.json; do
+          for f in levels.json liq.json tokens.json macro.json cycle.json; do
             if [ -s "$f" ]; then python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$f"; fi
           done
-          tree=$(for f in fed.json levels.json liq.json tokens.json macro.json; do if [ -s "$f" ]; then printf '100644 blob %s\t%s\n' "$(git hash-object -w "$f")" "$f"; fi; done | git mktree)
+          tree=$(for f in fed.json levels.json liq.json tokens.json macro.json cycle.json; do if [ -s "$f" ]; then printf '100644 blob %s\t%s\n' "$(git hash-object -w "$f")" "$f"; fi; done | git mktree)
           if [ "$tree" = "${DATA_TREE:-}" ]; then
             echo "Данные не изменились"
             exit 0
@@ -87,7 +91,7 @@ jobs:
             echo "Копия в main свежая"
             exit 0
           fi
-          for f in levels.json liq.json tokens.json macro.json; do
+          for f in levels.json liq.json tokens.json macro.json cycle.json; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
           git add fed.json
